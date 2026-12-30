@@ -26,6 +26,8 @@ import java.util.TimeZone;
  */
 public class DefaultFixTimestamp implements FixTimestamp {
 
+    private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
+
     private final Calendar calendar;
 
     private int year;
@@ -93,7 +95,7 @@ public class DefaultFixTimestamp implements FixTimestamp {
      */
     public DefaultFixTimestamp(final int year, final int month, final int day,
             final int hour, final int minute, final int second, final int milli) {
-        calendar = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
+        calendar = new GregorianCalendar(UTC);
 
         setYear(year);
         setMonth(month);
