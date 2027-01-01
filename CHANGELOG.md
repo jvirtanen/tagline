@@ -2,6 +2,8 @@
 
 ## 0.3.0 (????-??-??)
 
+- Fix `FixValue#asTimestamp()` to allow concurrent reads by different threads.
+
 - Fix `FixValue#asFloat()` to allow concurrent reads by different threads.
 
 - Fix `PooledFixFieldList#deallocate()`. Instead of resetting the reference

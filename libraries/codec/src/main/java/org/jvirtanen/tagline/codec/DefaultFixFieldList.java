@@ -35,9 +35,16 @@ public class DefaultFixFieldList implements FixFieldList {
 
     };
 
-    private final FixTagDecoder tagDecoder;
+    private static final FastThreadLocal<DefaultFixTimestamp> TIMESTAMP = new FastThreadLocal<>() {
 
-    private final DefaultFixTimestamp timestampContainer;
+        @Override
+        protected DefaultFixTimestamp initialValue() {
+            return new DefaultFixTimestamp();
+        }
+
+    };
+
+    private final FixTagDecoder tagDecoder;
 
     private byte[] bytes;
 
@@ -60,8 +67,6 @@ public class DefaultFixFieldList implements FixFieldList {
      */
     public DefaultFixFieldList(final FixFieldListConfig config) {
         tagDecoder = new FixTagDecoder();
-
-        timestampContainer = new DefaultFixTimestamp();
 
         bytes = new byte[config.initialBufferSize()];
 
@@ -310,9 +315,11 @@ public class DefaultFixFieldList implements FixFieldList {
 
         @Override
         public long asTimestamp() {
-            FixTimestampDecoder.decode(bytes, offset, length, timestampContainer);
+            var container = TIMESTAMP.get();
 
-            return timestampContainer.getEpochMilli();
+            FixTimestampDecoder.decode(bytes, offset, length, container);
+
+            return container.getEpochMilli();
         }
 
         @Override
