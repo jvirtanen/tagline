@@ -2,6 +2,8 @@
 
 ## 0.3.0 (????-??-??)
 
+- Fix `FixValue#asFloat()` to allow concurrent reads by different threads.
+
 - Fix `PooledFixFieldList#deallocate()`. Instead of resetting the reference
   count when returning an instance to the pool, reset it when taking one out.
   This avoids a potential race condition and maintains the correct reference
