@@ -19,28 +19,20 @@ import static org.jvirtanen.tagline.codec.FixConstants.*;
 
 class FixIntDecoder {
 
-    private static final int MAX_NEGATIVE_LENGTH = 20;
-    private static final int MAX_POSITIVE_LENGTH = 19;
+    private static final int MAX_DIGITS = 19;
 
-    static long decode(final byte[] bytes, final int index, final int length) {
-        if (length == 0)
+    static long decode(final byte[] bytes, int index, final int length) {
+        int endIndex = index + length;
+
+        boolean isNegative = length > 0 && bytes[index] == '-';
+        if (isNegative)
+            index++;
+
+        if (index == endIndex)
             notInt();
 
-        if (bytes[index] == '-') {
-            if (length >= MAX_NEGATIVE_LENGTH)
-                return decodeNegativeExact(bytes, index, length);
-            else
-                return decodeNegative(bytes, index, length);
-        } else {
-            if (length >= MAX_POSITIVE_LENGTH)
-                return decodePositiveExact(bytes, index, length);
-            else
-                return decodePositive(bytes, index, length);
-        }
-    }
-
-    private static long decodePositive(final byte[] bytes, int index, final int length) {
-        int endIndex = index + length;
+        if (endIndex - index > MAX_DIGITS)
+            unrepresentableInt();
 
         long value = 0;
 
@@ -52,69 +44,12 @@ class FixIntDecoder {
             value = 10 * value + b - '0';
         }
 
-        return value;
-    }
-
-    private static long decodePositiveExact(final byte[] bytes, int index, final int length) {
-        if (length > MAX_POSITIVE_LENGTH)
-            unrepresentableInt();
-
-        int endIndex = index + length;
-
-        long value = 0;
-
-        while (index < endIndex) {
-            byte b = bytes[index++];
-            if (b < '0' || b > '9')
-                notInt();
-
-            try {
-                value = Math.addExact(Math.multiplyExact(value, 10), b - '0');
-            } catch (ArithmeticException e) {
+        if (isNegative) {
+            value = -value;
+            if (value > 0)
                 unrepresentableInt();
-            }
-        }
-
-        return value;
-    }
-
-    private static long decodeNegative(final byte[] bytes, int index, final int length) {
-        if (length < 2)
-            notInt();
-
-        int endIndex = index++ + length;
-
-        long value = 0;
-
-        while (index < endIndex) {
-            byte b = bytes[index++];
-            if (b < '0' || b > '9')
-                notInt();
-
-            value = 10 * value + '0' - b;
-        }
-
-        return value;
-    }
-
-    private static long decodeNegativeExact(final byte[] bytes, int index, final int length) {
-        if (length > MAX_NEGATIVE_LENGTH)
+        } else if (value < 0) {
             unrepresentableInt();
-
-        int endIndex = index++ + length;
-
-        long value = 0;
-
-        while (index < endIndex) {
-            byte b = bytes[index++];
-            if (b < '0' || b > '9')
-                notInt();
-
-            try {
-                value = Math.addExact(Math.multiplyExact(value, 10), '0' - b);
-            } catch (ArithmeticException e) {
-                unrepresentableInt();
-            }
         }
 
         return value;
