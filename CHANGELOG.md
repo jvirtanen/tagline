@@ -1,5 +1,12 @@
 # Release Notes
 
+## 0.3.0 (????-??-??)
+
+- Fix `PooledFixFieldList#deallocate()`. Instead of resetting the reference
+  count when returning an instance to the pool, reset it when taking one out.
+  This avoids a potential race condition and maintains the correct reference
+  count of zero while in the pool.
+
 ## 0.2.0 (2026-09-09)
 
 - Fix Coordinated Omission (CO) in Tagline Initiator by recording the intended

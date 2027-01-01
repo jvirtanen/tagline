@@ -26,28 +26,17 @@ import io.netty.util.ReferenceCounted;
 public class PooledFixFieldList extends DefaultFixFieldList implements ReferenceCounted {
 
     private final Handle<PooledFixFieldList> handle;
-    private final ReferenceCounted refCnt = new AbstractReferenceCounted() {
-
-        @Override
-        public PooledFixFieldList touch(final Object hint) {
-            return PooledFixFieldList.this;
-        }
-
-        @Override
-        protected void deallocate() {
-            clear();
-
-            handle.recycle(PooledFixFieldList.this);
-
-            setRefCnt(1);
-        }
-
-    };
+    private final ReferenceCount refCnt;
 
     PooledFixFieldList(final Handle<PooledFixFieldList> handle, final FixFieldListConfig config) {
         super(config);
 
         this.handle = handle;
+        this.refCnt = new ReferenceCount();
+    }
+
+    void resetRefCnt() {
+        refCnt.reset();
     }
 
     /**
@@ -131,6 +120,26 @@ public class PooledFixFieldList extends DefaultFixFieldList implements Reference
     @Override
     public boolean release(final int decrement) {
         return refCnt.release(decrement);
+    }
+
+    private class ReferenceCount extends AbstractReferenceCounted {
+
+        void reset() {
+            setRefCnt(1);
+        }
+
+        @Override
+        public PooledFixFieldList touch(final Object hint) {
+            return PooledFixFieldList.this;
+        }
+
+        @Override
+        protected void deallocate() {
+            clear();
+
+            handle.recycle(PooledFixFieldList.this);
+        }
+
     }
 
 }
