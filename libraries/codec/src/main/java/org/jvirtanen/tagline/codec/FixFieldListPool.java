@@ -55,7 +55,11 @@ public class FixFieldListPool {
      * @return a pooled FIX field list
      */
     public PooledFixFieldList get() {
-        return pool.get();
+        var fields = pool.get();
+
+        fields.resetRefCnt();
+
+        return fields;
     }
 
 }
