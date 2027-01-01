@@ -25,13 +25,13 @@ import org.openjdk.jmh.annotations.Setup;
 public class FixIntDecoderBench extends Bench {
 
     private byte[] zeroBytes;
-    private byte[] maxFastPathBytes;
+    private byte[] eighteenDigitsBytes;
     private byte[] maxValueBytes;
 
     @Setup(Level.Trial)
     public void setUp() {
         zeroBytes = getBytes("0");
-        maxFastPathBytes = getBytes("999999999999999999");
+        eighteenDigitsBytes = getBytes("999999999999999999");
         maxValueBytes = getBytes(Long.toString(Long.MAX_VALUE));
     }
 
@@ -41,8 +41,8 @@ public class FixIntDecoderBench extends Bench {
     }
 
     @Benchmark
-    public long decodeMaxFastPath() {
-        return decode(maxFastPathBytes);
+    public long decodeEighteenDigits() {
+        return decode(eighteenDigitsBytes);
     }
 
     @Benchmark
