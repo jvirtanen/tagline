@@ -18,6 +18,7 @@ package org.jvirtanen.tagline.codec;
 import static java.nio.charset.StandardCharsets.*;
 
 import io.netty.buffer.ByteBuf;
+import io.netty.util.concurrent.FastThreadLocal;
 import java.util.Arrays;
 
 /**
@@ -25,10 +26,25 @@ import java.util.Arrays;
  */
 public class DefaultFixFieldList implements FixFieldList {
 
-    private final FixTagDecoder tagDecoder;
+    private static final FastThreadLocal<DefaultFixFloat> FLOAT = new FastThreadLocal<>() {
 
-    private final DefaultFixFloat floatContainer;
-    private final DefaultFixTimestamp timestampContainer;
+        @Override
+        protected DefaultFixFloat initialValue() {
+            return new DefaultFixFloat();
+        }
+
+    };
+
+    private static final FastThreadLocal<DefaultFixTimestamp> TIMESTAMP = new FastThreadLocal<>() {
+
+        @Override
+        protected DefaultFixTimestamp initialValue() {
+            return new DefaultFixTimestamp();
+        }
+
+    };
+
+    private final FixTagDecoder tagDecoder;
 
     private byte[] bytes;
 
@@ -51,9 +67,6 @@ public class DefaultFixFieldList implements FixFieldList {
      */
     public DefaultFixFieldList(final FixFieldListConfig config) {
         tagDecoder = new FixTagDecoder();
-
-        floatContainer = new DefaultFixFloat();
-        timestampContainer = new DefaultFixTimestamp();
 
         bytes = new byte[config.initialBufferSize()];
 
@@ -273,9 +286,11 @@ public class DefaultFixFieldList implements FixFieldList {
 
         @Override
         public double asFloat() {
-            FixFloatDecoder.decode(bytes, offset, length, floatContainer);
+            var container = FLOAT.get();
 
-            return floatContainer.doubleValue();
+            FixFloatDecoder.decode(bytes, offset, length, container);
+
+            return container.doubleValue();
         }
 
         @Override
@@ -300,9 +315,11 @@ public class DefaultFixFieldList implements FixFieldList {
 
         @Override
         public long asTimestamp() {
-            FixTimestampDecoder.decode(bytes, offset, length, timestampContainer);
+            var container = TIMESTAMP.get();
 
-            return timestampContainer.getEpochMilli();
+            FixTimestampDecoder.decode(bytes, offset, length, container);
+
+            return container.getEpochMilli();
         }
 
         @Override
