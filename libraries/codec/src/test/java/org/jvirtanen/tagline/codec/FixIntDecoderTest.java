@@ -77,42 +77,42 @@ class FixIntDecoderTest {
     void negativeAdditionOverflow() {
         var value = BigInteger.valueOf(Long.MIN_VALUE).subtract(BigInteger.ONE);
 
-        assertNotInt("Too small Int", value.toString());
+        assertNotInt("Unrepresentable Int", value.toString());
     }
 
     @Test
     void negativeMultiplicationOverflow() {
         var value = BigInteger.valueOf(Long.MIN_VALUE).subtract(BigInteger.TEN);
 
-        assertNotInt("Too small Int", value.toString());
+        assertNotInt("Unrepresentable Int", value.toString());
     }
 
     @Test
     void negativeLengthOverflow() {
         var value = BigInteger.valueOf(Long.MIN_VALUE).multiply(BigInteger.TEN);
 
-        assertNotInt("Too small Int", value.toString());
+        assertNotInt("Unrepresentable Int", value.toString());
     }
 
     @Test
     void positiveAdditionOverflow() {
         var value = BigInteger.valueOf(Long.MAX_VALUE).add(BigInteger.ONE);
 
-        assertNotInt("Too large Int", value.toString());
+        assertNotInt("Unrepresentable Int", value.toString());
     }
 
     @Test
     void positiveMultiplicationOverflow() {
         var value = BigInteger.valueOf(Long.MAX_VALUE).add(BigInteger.TEN);
 
-        assertNotInt("Too large Int", value.toString());
+        assertNotInt("Unrepresentable Int", value.toString());
     }
 
     @Test
     void positiveLengthOverflow() {
         var value = BigInteger.valueOf(Long.MAX_VALUE).multiply(BigInteger.TEN);
 
-        assertNotInt("Too large Int", value.toString());
+        assertNotInt("Unrepresentable Int", value.toString());
     }
 
     @Test

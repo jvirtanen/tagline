@@ -57,7 +57,7 @@ class FixIntDecoder {
 
     private static long decodePositiveExact(final byte[] bytes, int index, final int length) {
         if (length > MAX_POSITIVE_LENGTH)
-            tooLargeInt();
+            unrepresentableInt();
 
         int endIndex = index + length;
 
@@ -71,7 +71,7 @@ class FixIntDecoder {
             try {
                 value = Math.addExact(Math.multiplyExact(value, 10), b - '0');
             } catch (ArithmeticException e) {
-                tooLargeInt();
+                unrepresentableInt();
             }
         }
 
@@ -99,7 +99,7 @@ class FixIntDecoder {
 
     private static long decodeNegativeExact(final byte[] bytes, int index, final int length) {
         if (length > MAX_NEGATIVE_LENGTH)
-            tooSmallInt();
+            unrepresentableInt();
 
         int endIndex = index++ + length;
 
@@ -113,7 +113,7 @@ class FixIntDecoder {
             try {
                 value = Math.addExact(Math.multiplyExact(value, 10), '0' - b);
             } catch (ArithmeticException e) {
-                tooSmallInt();
+                unrepresentableInt();
             }
         }
 
@@ -124,12 +124,8 @@ class FixIntDecoder {
         throw new FixDecoderException("Not an Int");
     }
 
-    private static void tooLargeInt() {
-        throw new FixDecoderException("Too large Int");
-    }
-
-    private static void tooSmallInt() {
-        throw new FixDecoderException("Too small Int");
+    private static void unrepresentableInt() {
+        throw new FixDecoderException("Unrepresentable Int");
     }
 
 }
