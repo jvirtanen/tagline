@@ -2,6 +2,11 @@
 
 ## 0.3.0 (????-??-??)
 
+- Optimize Float decoding. The benchmark results on Apple MacBook Pro (M1 Pro,
+  2021) indicate 46% reduction in operation latency when decoding the maximum
+  number of digits, with the rest of the value range remaining essentially the
+  same.
+
 - Optimize Int decoding. The benchmark results on Apple MacBook Pro (M1 Pro,
   2021) indicate 52% reduction in operation latency when decoding the maximum
   number of digits, with the rest of the value range remaining essentially the
