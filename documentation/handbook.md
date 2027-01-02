@@ -314,8 +314,7 @@ said, it does employ a few specific optimization techniques as well:
     providing an idiomatic Netty development experience.
 
   - **Optimized subcodecs.** Tagline implements highly-optimized subcodecs for
-    the various message elements. For example, the Float decoder has a fast
-    path for values that cannot overflow, and the tag encoder works fully in
+    the various message elements. For example, the tag encoder works fully in
     terms of `long` bit operations, taking just around 25–40% of the time of
     the Int encoder for the common cases of two or three digits.
 
@@ -349,14 +348,12 @@ Operation                       | Latency
 
 The final benchmarks highlighted here look at the other side, reading Int and
 Float values from a received message. As when encoding, the operations'
-latencies vary based on the number of digits to decode, with the slow path for
-Float kicking in at the point at which the value could potentially overflow.
+latencies vary based on the number of digits to decode.
 
-Operation                        | Latency
----------------------------------|----------:
-`FixValue#asInt()`               | 1–10 ns/op
-`FixValue#asFloat()` (fast path) | 3–11 ns/op
-`FixValue#asFloat()` (slow path) | 22 ns/op
+Operation            | Latency
+---------------------|----------:
+`FixValue#asInt()`   | 1–10 ns/op
+`FixValue#asFloat()` | 3–11 ns/op
 
 ## Frequently Asked Questions
 

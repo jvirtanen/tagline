@@ -26,7 +26,7 @@ import org.openjdk.jmh.annotations.Setup;
 public class FixFloatDecoderBench extends Bench {
 
     private byte[] zeroBytes;
-    private byte[] maxFastPathBytes;
+    private byte[] seventeenDigitsBytes;
     private byte[] maxValueBytes;
 
     private FixFloat container;
@@ -34,7 +34,7 @@ public class FixFloatDecoderBench extends Bench {
     @Setup(Level.Trial)
     public void setUp() {
         zeroBytes = getBytes("0.0");
-        maxFastPathBytes = getBytes("9999999999999999.9");
+        seventeenDigitsBytes = getBytes("9999999999999999.9");
         maxValueBytes = getBytes(BigDecimal.valueOf(Long.MAX_VALUE).movePointLeft(1).toString());
 
         container = new DefaultFixFloat();
@@ -46,8 +46,8 @@ public class FixFloatDecoderBench extends Bench {
     }
 
     @Benchmark
-    public FixFloat decodeMaxFastPath() {
-        return decode(maxFastPathBytes);
+    public FixFloat decodeSeventeenDigits() {
+        return decode(seventeenDigitsBytes);
     }
 
     @Benchmark

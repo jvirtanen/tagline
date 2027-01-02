@@ -123,6 +123,13 @@ class FixFloatDecoderTest {
     }
 
     @Test
+    void negativeUnscaledDigitOverflow() {
+        var value = BigInteger.TWO.pow(64).add(BigInteger.ONE).negate();
+
+        assertNotFloat("Unrepresentable Float", value.toString());
+    }
+
+    @Test
     void negativeUnscaledLengthOverflow() {
         var value = BigDecimal.valueOf(Long.MIN_VALUE).multiply(BigDecimal.TEN).movePointLeft(18);
 
@@ -141,6 +148,13 @@ class FixFloatDecoderTest {
         var value = BigDecimal.valueOf(Long.MAX_VALUE).add(BigDecimal.TEN).movePointLeft(9);
 
         assertNotFloat("Unrepresentable Float", value.toPlainString());
+    }
+
+    @Test
+    void positiveUnscaledDigitOverflow() {
+        var value = BigInteger.TWO.pow(64).add(BigInteger.ONE);
+
+        assertNotFloat("Unrepresentable Float", value.toString());
     }
 
     @Test
